@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   Pressable,
@@ -8,8 +9,7 @@ import {
   View,
 } from "react-native";
 
-// TODO 1: troque string por "Relato" | "Lugar" | "Celebração".
-type CategoriaMemoria = string;
+type CategoriaMemoria = "Relato" | "Lugar" | "Celebração";
 
 interface Memoria {
   id: number;
@@ -17,7 +17,7 @@ interface Memoria {
   comunidade: string;
   categoria: CategoriaMemoria;
   resumo: string;
-  // TODO 2: acrescente ano como propriedade number opcional.
+  ano?: number;
 }
 
 // Dados inteiramente fictícios para uso didático.
@@ -28,6 +28,7 @@ const MEMORIAS: Memoria[] = [
     comunidade: "Comunidade Fictícia A",
     categoria: "Relato",
     resumo: "Um relato simulado sobre caminhos usados entre casas e roçados.",
+    ano: 1985,
   },
   {
     id: 2,
@@ -35,6 +36,7 @@ const MEMORIAS: Memoria[] = [
     comunidade: "Comunidade Fictícia B",
     categoria: "Lugar",
     resumo: "Uma descrição simulada de um espaço de encontro comunitário.",
+    ano: 2002,
   },
   {
     id: 3,
@@ -44,6 +46,16 @@ const MEMORIAS: Memoria[] = [
     resumo: "Um registro simulado sobre partilha, música e memória coletiva.",
   },
 ];
+
+function criarLegenda(memoria: Memoria): string {
+  const legenda = `${memoria.categoria} · ${memoria.comunidade}`;
+
+  if (memoria.ano !== undefined) {
+    return `${legenda} · ${memoria.ano}`;
+  }
+
+  return legenda;
+}
 
 type CartaoMemoriaProps = {
   memoria: Memoria;
@@ -62,10 +74,11 @@ function CartaoMemoria({
       style={[styles.cartao, selecionada && styles.cartaoSelecionado]}
     >
       <Text style={styles.tituloCartao}>{memoria.titulo}</Text>
-      {/* TODO 3: crie criarLegenda(memoria: Memoria): string e use aqui. */}
+
       <Text style={styles.legenda}>
-        {memoria.categoria} · {memoria.comunidade}
+        {criarLegenda(memoria)}
       </Text>
+
       <Text style={styles.acao}>
         {selecionada ? "Toque para fechar" : "Toque para conhecer"}
       </Text>
@@ -81,15 +94,16 @@ export default function Index() {
   );
 
   function alternarSelecao(id: number): void {
-    // TODO 4: se o mesmo id já estiver selecionado, grave null.
-    setIdSelecionada(id);
+    setIdSelecionada((atual) => (atual === id ? null : id));
   }
 
   return (
     <SafeAreaView style={styles.tela}>
       <ScrollView contentContainerStyle={styles.conteudo}>
         <Text style={styles.marca}>IFMA · PROTÓTIPO DIDÁTICO</Text>
+
         <Text style={styles.titulo}>Memórias Quilombolas</Text>
+
         <Text style={styles.introducao}>
           Selecione um registro fictício para visualizar seus detalhes.
         </Text>
@@ -107,17 +121,28 @@ export default function Index() {
 
         {memoriaSelecionada ? (
           <View style={styles.detalhes}>
-            <Text style={styles.rotuloDetalhes}>MEMÓRIA SELECIONADA</Text>
+            <Text style={styles.rotuloDetalhes}>
+              MEMÓRIA SELECIONADA
+            </Text>
+
             <Text style={styles.tituloDetalhes}>
               {memoriaSelecionada.titulo}
             </Text>
+
             <Text style={styles.textoDetalhes}>
               {memoriaSelecionada.resumo}
             </Text>
-            {/* TODO 5: mostre o ano somente quando ele existir. */}
+
+            {memoriaSelecionada.ano !== undefined && (
+              <Text style={styles.textoDetalhes}>
+                Ano: {memoriaSelecionada.ano}
+              </Text>
+            )}
           </View>
         ) : (
-          <Text style={styles.vazio}>Nenhuma memória selecionada.</Text>
+          <Text style={styles.vazio}>
+            Nenhuma memória selecionada.
+          </Text>
         )}
 
         <Text style={styles.aviso}>
@@ -224,4 +249,3 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 });
-
